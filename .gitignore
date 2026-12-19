@@ -1,0 +1,12 @@
+build/ 
+
+src/*~ 
+src/\#*\# 
+src/.#* 
+
+include/*~ 
+src/\#*\#
+src/.#*
+
+.env 
+
