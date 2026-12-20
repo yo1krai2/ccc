@@ -5,22 +5,21 @@
 #include <stdlib.h>
 
 int main(int argc, char **argv) {
-  ProgramInfo program = {
-    .authors = (const char *[]){"yok1rai", "\0"},
-      .license = "MIT",
-      .title = argv[0],
-      .version = "v1.0.2"
-  };
-  
+  Metadata metadata;
+  bool metadata_parse_succeed = parse_metadata(&metadata);
+
   ArgsResult args;
+  
   parse_args(&args, argc, argv);
   if (args.status != ARGS_CONTINUE) {
     display_args_error(args.status);
   }
   if (args.help_mode) {
-    help(&program);
-    return EXIT_SUCCESS; 
+    if (!metadata_parse_succeed) exit(3); 
+    help(&metadata);
+    return EXIT_SUCCESS;
   }
+  metadata_free(&metadata); 
   for (size_t i = 0; i < args.file_count; i++) {
     FileResult file_result;
     get_stat_file(args.files[i], &file_result);

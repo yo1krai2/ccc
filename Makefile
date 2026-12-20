@@ -19,7 +19,7 @@ CFLAGS := -Wall -Wextra -Wpedantic -Wshadow -Wconversion \
 
 # Linker flags
 LDFLAGS :=
-LDLIBS := -lm
+LDLIBS := -lm -lyyjson
 
 # Source and object files
 SRC := $(wildcard $(SRC_DIR)/*.c)

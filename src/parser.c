@@ -3,6 +3,175 @@
 #include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <yyjson.h>
+
+typedef struct {
+  char **authors;
+  size_t authors_count;
+
+  char *license;
+  char *title;
+  char *version;
+  bool under_development;
+} Metadata;
+
+static const char *metadata_file = "../metadata/info.json";
+
+typedef enum {
+  NUMBER,
+  NUMBERS,
+  STRING,
+  STRINGS,
+  BOOLEAN,
+  BOOLEANS,
+} ExpectedTypes;
+
+void metadata_free(Metadata *metadata) {
+    if (!metadata)
+        return;
+
+    if (metadata->authors) {
+        for (size_t i = 0; i < metadata->authors_count; i++)
+            free(metadata->authors[i]);
+
+        free(metadata->authors);
+    }
+
+    free(metadata->license);
+    free(metadata->title);
+    free(metadata->version);
+
+    *metadata = (Metadata){0};
+}
+
+
+bool verify_type(yyjson_val *object, ExpectedTypes type) {
+    switch (type) {
+    case NUMBER:
+        return yyjson_is_num(object);
+
+    case STRING:
+        return yyjson_is_str(object);
+
+    case BOOLEAN:
+        return yyjson_is_bool(object);
+
+    case NUMBERS:
+    case STRINGS:
+    case BOOLEANS: {
+        if (!yyjson_is_arr(object))
+            return false;
+
+        size_t idx, max;
+        yyjson_val *value;
+
+        yyjson_arr_foreach(object, idx, max, value) {
+            switch (type) {
+            case NUMBERS:
+                if (!yyjson_is_num(value))
+                    return false;
+                break;
+
+            case STRINGS:
+                if (!yyjson_is_str(value))
+                    return false;
+                break;
+
+            case BOOLEANS:
+                if (!yyjson_is_bool(value))
+                    return false;
+                break;
+
+            default:
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    default:
+        return false;
+    }
+}
+
+
+bool parse_metadata(Metadata *metadata) {
+  if (!metadata)
+    return false;
+
+  *metadata = (Metadata){0};
+
+  yyjson_read_err err = {0};
+
+  yyjson_doc *doc = yyjson_read_file(metadata_file, 0, NULL, &err);
+
+  if (!doc) {
+    fprintf(stderr,
+            "Failed to parse \"%s\"\n"
+            "    Error: %s\n"
+            "    Position: %zu\n",
+            metadata_file, err.msg, err.pos);
+    return false; 
+  }
+
+  yyjson_val *root = yyjson_doc_get_root(doc);
+  if (!yyjson_is_obj(root))
+    goto fail;
+
+  yyjson_val *authors = yyjson_obj_get(root, "authors");
+  if (!verify_type(authors, STRINGS))
+    goto fail;
+
+  metadata->authors_count = yyjson_arr_size(authors);
+
+  metadata->authors =
+      calloc(metadata->authors_count, sizeof(*metadata->authors));
+
+  if (metadata->authors_count > 0 && !metadata->authors)
+    goto fail;
+
+  size_t idx, max;
+  yyjson_val *author;
+
+  yyjson_arr_foreach(authors, idx, max, author) {
+    metadata->authors[idx] = strdup(yyjson_get_str(author));
+
+    if (!metadata->authors[idx]) goto fail;
+  }
+
+  const char *keys[] = {
+      "license",
+      "title",
+      "version",
+  };
+
+  char **destinations[] = {&metadata->license, &metadata->title,
+                          &metadata->version};
+
+  for (size_t i = 0; i < 3; i++) {
+    yyjson_val* value= yyjson_obj_get(root, keys[i]);
+
+    if (!verify_type(value, STRING))
+      goto fail;
+
+    *destinations[i] = strdup(yyjson_get_str(value));
+
+    if (!*destinations[i])
+      goto fail;
+  }
+
+  yyjson_val *under_development = yyjson_obj_get(root, "under_development");
+
+  if (!verify_type(under_development, BOOLEAN))
+    goto fail;
+  
+  yyjson_doc_free(doc);
+  return true; 
+fail:
+  metadata_free(metadata);
+  return false; 
+} 
 
 typedef enum {
   ARGS_UNSET,

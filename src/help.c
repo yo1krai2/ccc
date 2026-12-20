@@ -1,6 +1,9 @@
+
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "utils.h"
+#include "parser.h"
 
 typedef struct {
     const char *option;
@@ -17,55 +20,47 @@ static const ArgumentsHelp arguments[] = {
     {"--", "Stop parsing options (useful if file name starts with '-')"},
 };
 
-
-typedef struct {
-  const char *title;
-  const char *version;
-  const char *license;
-  const char* const* authors; 
-} ProgramInfo; 
-
-static void __arguments__help(void) {
+static void arguments_help(void) {
     fprintf(stderr, "Arguments:\n");
 
     for (size_t i = 0; i < sizeof(arguments) / sizeof(arguments[0]); i++) {
         char *option = pad_end((char *)arguments[i].option, 14, 5);
 
-        if (option == NULL)
+        if (!option)
             exit(3);
 
         fprintf(stderr, "%s%s\n", option, arguments[i].description);
-
         free(option);
     }
 }
 
+static void program_title_help(const Metadata *metadata) {
+    fprintf(stderr, "%s by ", metadata->title);
 
-static void __program_title_help(ProgramInfo* info) {
-    fprintf(stderr, "%s by ", info->title);
-
-    for (size_t i = 0; info->authors[i] != NULL; i++) {
+    for (size_t i = 0; i < metadata->authors_count; i++) {
         if (i != 0)
             fprintf(stderr, ", ");
 
-        fprintf(stderr, "%s", info->authors[i]);
+        fprintf(stderr, "%s", metadata->authors[i]);
     }
 
-    fprintf(stderr, " version %s licensed under %s\n", info->version, info->license);
+    fprintf(stderr, " version %s licensed under %s\n", metadata->version,
+            metadata->license);
+    if (metadata->under_development)
+      fprintf(stderr, "Still under development!\n");
+    
 }
 
-static void __usage_help(ProgramInfo* info) {
-    fprintf(stderr, "Usage: %s [Options] (Files)\n", info->title);
+static void usage_help(const Metadata *metadata) {
+    fprintf(stderr, "Usage: %s [Options] (Files)\n", metadata->title);
 }
 
-void help(
-    ProgramInfo* info
-) {
-    __program_title_help(info);
+void help(const Metadata *metadata) {
+    program_title_help(metadata);
     fputc('\n', stderr);
 
-    __usage_help(info);
+    usage_help(metadata);
     fputc('\n', stderr);
 
-    __arguments__help();
+    arguments_help();
 }

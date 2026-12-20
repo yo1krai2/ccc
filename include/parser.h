@@ -3,13 +3,30 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <yyjson.h>
+
+
+typedef struct {
+  char **authors;
+  size_t authors_count;
+
+  char *license;
+  char *title;
+  char *version;
+  bool under_development;
+} Metadata;
+
+void metadata_free(Metadata *metadata);
+
+bool parse_metadata(Metadata *metadata);
+
 
 typedef enum {
-    ARGS_UNSET,
-    ARGS_NO_FILE,
-    ARGS_INVALID_OPTIONS,
-    ARGS_MALLOC_FAILED,
-    ARGS_CONTINUE
+  ARGS_UNSET,
+  ARGS_NO_FILE,
+  ARGS_INVALID_OPTIONS,
+  ARGS_MALLOC_FAILED,
+  ARGS_CONTINUE
 } ArgsStatus;
 
 typedef struct {
