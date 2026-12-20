@@ -74,6 +74,7 @@ Total Bytes: 3272
 
 - A C23-compatible compiler.
 - Git (for cloning the repository).
+- Python (to setup)
 - GNU Make (for convenient building and installation, although you can compile the program manually).
 - A POSIX-compatible environment. Windows may also work, but CCC is primarily intended for POSIX systems.
 
@@ -86,6 +87,7 @@ You can install CCC either automatically or manually.
 ```bash
 $ git clone https://github.com/yok1rai/ccc.git
 $ cd ccc
+$ python3 ./setup.py # or 'python ./setup.py' depending on the environment 
 $ make && make install
 ```
 
@@ -94,6 +96,7 @@ $ make && make install
 ```bash
 $ git clone https://github.com/yok1rai/ccc.git
 $ cd ccc
+$ cp ./metadata/info.json /home/yok1rai/.local/share/ccc/ccc.json
 $ gcc -Wall -Wextra -Wpedantic -Wshadow -Wconversion \
     -O2 -std=c23 -Iinclude -lm src/*.c -o ccc
 $ sudo install -Dm755 ./ccc /usr/local/bin/ccc
