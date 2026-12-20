@@ -9,7 +9,7 @@ int main(int argc, char **argv) {
     .authors = (const char *[]){"yok1rai", "\0"},
       .license = "MIT",
       .title = argv[0],
-      .version = "v1.0.0"
+      .version = "v1.0.2"
   };
   
   ArgsResult args;

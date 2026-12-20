@@ -74,7 +74,7 @@ static FileStatus count_file(FILE *file, FileResult *result) {
         in_word = false;
       else if (!in_word) {
         result->words++;
-        in_word = false; 
+        in_word = true; 
       }
     }
   }
