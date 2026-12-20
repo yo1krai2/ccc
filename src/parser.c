@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <yyjson.h>
+#include <string.h>
 
 typedef struct {
   char **authors;
@@ -15,7 +16,18 @@ typedef struct {
   bool under_development;
 } Metadata;
 
-static const char *metadata_file = "../metadata/info.json";
+const char *get_file_path() {
+  const char *home = getenv("HOME");
+  if (home == nullptr) {
+    fprintf(stderr, "HOME is not set!\n");
+    return nullptr;
+  }
+  static char path[4096];
+
+  snprintf(path, sizeof(path), "%s/.local/share/ccc/ccc.json", home);
+
+  return path; 
+} 
 
 typedef enum {
   NUMBER,
@@ -97,6 +109,8 @@ bool verify_type(yyjson_val *object, ExpectedTypes type) {
 
 
 bool parse_metadata(Metadata *metadata) {
+  const char *metadata_file = get_file_path();
+  if (metadata_file == nullptr) return false; 
   if (!metadata)
     return false;
 
@@ -107,11 +121,16 @@ bool parse_metadata(Metadata *metadata) {
   yyjson_doc *doc = yyjson_read_file(metadata_file, 0, NULL, &err);
 
   if (!doc) {
-    fprintf(stderr,
-            "Failed to parse \"%s\"\n"
-            "    Error: %s\n"
-            "    Position: %zu\n",
-            metadata_file, err.msg, err.pos);
+    fprintf(
+        stderr,
+        "Failed to parse \"%s\"\n"
+        "    Error: %s\n"
+        "    Position: %zu\n"
+        "    Hint: probably because you have not created '%s', you can run "
+        "`python3 ./setup.py` to automatically create '%s'\n",
+        metadata_file,
+        err.msg, err.pos, metadata_file,
+	   metadata_file);
     return false; 
   }
 

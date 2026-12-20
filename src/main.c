@@ -5,16 +5,16 @@
 #include <stdlib.h>
 
 int main(int argc, char **argv) {
-  Metadata metadata;
-  bool metadata_parse_succeed = parse_metadata(&metadata);
-
+  Metadata metadata; 
   ArgsResult args;
+  
   
   parse_args(&args, argc, argv);
   if (args.status != ARGS_CONTINUE) {
     display_args_error(args.status);
   }
   if (args.help_mode) {
+    bool metadata_parse_succeed = parse_metadata(&metadata); 
     if (!metadata_parse_succeed) exit(3); 
     help(&metadata);
     return EXIT_SUCCESS;
