@@ -5,8 +5,8 @@ src/\#*\#
 src/.#* 
 
 include/*~ 
-src/\#*\#
-src/.#*
+include/\#*\#
+include/.#*
 
 .env 
 
